@@ -19,6 +19,11 @@
  * @license MIT
  */
 
+// 仅导出配置 Schema
+import { buildConfigSchema } from './config';
+export const plugin_config_ui = buildConfigSchema;
+
+
 import { PluginModule } from "napcat-types/napcat-onebot/network/plugin/types";
 
 // initializing...
@@ -31,3 +36,7 @@ export const plugin_init: PluginModule['plugin_init'] = async (qqClient) => {
 export const plugin_onmessage: PluginModule['plugin_onmessage'] = async (qqClient, event) => {
 
 }
+
+// clean up...
+
+
