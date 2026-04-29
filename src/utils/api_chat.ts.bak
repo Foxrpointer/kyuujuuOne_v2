@@ -1,0 +1,72 @@
+import OpenAI from 'openai'
+
+class Chat {
+    private client: OpenAI
+    private model: string
+    private instructions: string
+    private max_tokens: number
+    private temprature: number
+
+    constructor(baseURL: string, apiKey: string) {
+        this.client = new OpenAI({
+            baseURL: baseURL,
+            apiKey: apiKey
+        })
+
+        this.model = "" // 初始化　
+        this.instructions = ""
+        this.max_tokens = 1024
+        this.temprature = 0.6
+    }
+
+    public set_model(model: string) {
+        this.model = model
+        return this // 链式调用
+    }
+
+    public set_instructions(instructions: string) {
+        this.instructions = instructions
+        return this // 链式调用
+    }
+
+    public set_max_token(max_token: number) {
+        this.max_tokens = max_token
+        return this
+    }
+
+    public set_tempreture(temp: number) {
+        this.temprature = temp
+        return this
+    }
+
+    // 普通聊天
+    public async basechat(chat_content: string) {
+        let resp = await this.client.responses.create({
+            model: this.model,
+            instructions: this.instructions,
+            input: chat_content,
+            temperature: this.temprature,
+            max_output_tokens: this.max_tokens
+        })
+        
+        return resp.output_text
+    }
+
+    // 流式聊天
+    public async *streamchat(chat_content: string) {
+        let resp = await this.client.responses.create({
+            model: this.model,
+            instructions: this.instructions,
+            input: chat_content,
+            temperature: this.temprature,
+            max_output_tokens: this.max_tokens,
+            stream: true
+        })
+        
+        for await (const event of resp) {
+            if(event.type === 'response.output_text.delta') yield event.delta
+        }
+    }
+}
+
+export default Chat
